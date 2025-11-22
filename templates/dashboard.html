@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Compliance Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+
+        .header {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 20px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .summary-card h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .summary-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f9fafb;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .severity-critical {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .severity-high {
+            background: #fed7aa;
+            color: #992400;
+        }
+
+        .severity-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .severity-low {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>📊 Compliance Dashboard</h1>
+        <p>Regulatory monitoring and violation tracking</p>
+        <a href="/violations">View All Violations →</a>
+    </div>
+
+    <div class="summary">
+        <div class="summary-card">
+            <h3>Compliance Score</h3>
+            <div class="value" style="color:{{ '#10b981' if compliance_score >= 80 else '#ef4444' }}">
+                {{ compliance_score }}%
+            </div>
+        </div>
+        <div class="summary-card">
+            <h3>Open Violations</h3>
+            <div class="value">{{ violations|length }}</div>
+        </div>
+        <div class="summary-card">
+            <h3>Audit Logs</h3>
+            <div class="value">{{ audit_logs|length }}</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Recent Violations</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Regulation</th>
+                    <th>Rule</th>
+                    <th>Description</th>
+                    <th>Severity</th>
+                    <th>Detected</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if violations %}
+                {% for violation in violations %}
+                <tr>
+                    <td><strong>#{{ violation.id }}</strong></td>
+                    <td>{{ violation.regulation }}</td>
+                    <td>{{ violation.rule_id }}</td>
+                    <td>{{ violation.description }}</td>
+                    <td>
+                        <span class="badge severity-{{ violation.severity.lower() }}">
+                            {{ violation.severity }}
+                        </span>
+                    </td>
+                    <td>{{ violation.detected_at[:16] }}</td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding:40px; color:#999;">
+                        ✅ No violations detected. System is compliant.
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>Audit Trail</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Log ID</th>
+                    <th>Event Type</th>
+                    <th>Description</th>
+                    <th>User</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in audit_logs[:10] %}
+                <tr>
+                    <td><small>{{ log.log_id }}</small></td>
+                    <td>{{ log.event_type }}</td>
+                    <td>{{ log.description }}</td>
+                    <td>{{ log.user }}</td>
+                    <td>{{ log.timestamp[:16] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+
+</html>
